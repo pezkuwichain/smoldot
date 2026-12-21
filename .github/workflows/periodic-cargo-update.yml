@@ -5,6 +5,10 @@ on:
   schedule:
     - cron: '0 8 * * *'   # Every day at 8am
 
+# The job token only needs to read the repository.
+permissions:
+  contents: read
+
 jobs:
   cargo-update:
     runs-on: ubuntu-latest
