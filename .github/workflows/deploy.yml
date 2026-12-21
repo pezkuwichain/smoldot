@@ -38,8 +38,10 @@ jobs:
     - uses: docker/setup-buildx-action@v3
     - uses: actions/checkout@v6
     - uses: docker/login-action@v3 
-      # This `if` adds an additional safety against accidental pushes.
-      if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      # This `if` adds an additional safety against accidental pushes. Images, npm packages and
+      # crates are published from the upstream repository only: a fork has neither its registry
+      # names nor its tokens, so there these steps could only fail.
+      if: ${{ github.repository == 'smol-dot/smoldot' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
       with:
         registry: ghcr.io
         username: ${{ github.actor }}
@@ -51,7 +53,7 @@ jobs:
         load: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         tags: ghcr.io/smol-dot/full-node:main
     - run: docker push ghcr.io/smol-dot/full-node:main
-      if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      if: ${{ github.repository == 'smol-dot/smoldot' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 
   build-rust-doc:
     runs-on: ubuntu-latest
@@ -156,7 +158,7 @@ jobs:
       - run: npm publish --unsafe-perm --dry-run
         working-directory: ./wasm-node/javascript
       - uses: JS-DevTools/npm-publish@v3
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        if: ${{ github.repository == 'smol-dot/smoldot' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         # Warning: this GitHub action doesn't seem to run prepublish scripts, hence
         # the `npm publish --dry-run` done right above is important to ensure this.
         with:
@@ -223,18 +225,18 @@ jobs:
         # `crates.io`, which causes build failures if its public API has changed.
         # TODO: is there a way to solve that? ^
       - run: cargo login ${{ secrets.CRATES_IO_TOKEN }}
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        if: ${{ github.repository == 'smol-dot/smoldot' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
       - run: cargo publish --no-verify
         working-directory: ./lib
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        if: ${{ github.repository == 'smol-dot/smoldot' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         continue-on-error: true
       - run: cargo publish --no-verify
         working-directory: ./light-base
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        if: ${{ github.repository == 'smol-dot/smoldot' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         continue-on-error: true
       - run: cargo publish --no-verify
         working-directory: ./full-node
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        if: ${{ github.repository == 'smol-dot/smoldot' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         continue-on-error: true
 
   all-deploy:
