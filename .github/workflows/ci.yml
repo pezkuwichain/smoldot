@@ -160,11 +160,14 @@ jobs:
     - uses: actions/checkout@v6
     - uses: EmbarkStudios/cargo-deny-action@v2
       with:
-        command: check --config .github/cargo-deny.toml ${{ matrix.checks }}
-        arguments: --workspace --all-features
+        # `--config` is an option of cargo-deny itself, not of `check`.
+        command: check ${{ matrix.checks }}
+        arguments: --workspace --all-features --config .github/cargo-deny.toml
 
   cargo-spellcheck:
-    runs-on: ubuntu-latest
+    # cargo-spellcheck 0.11.2 builds onig_sys, whose C sources do not compile with the
+    # compiler of newer runner images.
+    runs-on: ubuntu-24.04
     steps:
     - uses: actions/checkout@v6
     - run: sudo apt-get update && sudo apt install -y libclang-dev  # Required by cargo-spellcheck
