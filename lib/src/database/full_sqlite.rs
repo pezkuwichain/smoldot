@@ -743,7 +743,9 @@ impl SqliteFullDatabase {
             .execute("PRAGMA defer_foreign_keys = ON", ())
             .map_err(|err| CorruptedError::Internal(InternalError(err)))?;
 
-        let current_finalized = finalized_num(&transaction)?;
+        // The number is read from an SQLite integer column and thus always fits.
+        let current_finalized = i64::try_from(finalized_num(&transaction)?)
+            .map_err(|_| CorruptedError::InvalidFinalizedNum)?;
 
         let blocks = transaction
             .prepare_cached(
