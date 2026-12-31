@@ -18,3 +18,8 @@ jobs:
       - uses: rustsec/audit-check@v2.0.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          # RUSTSEC-2026-0620 (curve25519-dalek 4.1.3, AVX-512 backend): fixed only in
+          # 5.1.0, and schnorrkel 0.11.5 still requires 4.x. The affected backend is
+          # compiled only on a nightly toolchain on x86_64. Remove this line once
+          # schnorrkel moves to curve25519-dalek 5.
+          ignore: RUSTSEC-2026-0620
