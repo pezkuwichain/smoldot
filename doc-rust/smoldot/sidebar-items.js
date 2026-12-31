@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["SR25519_SIGNING_CONTEXT"],"macro":["signature"],"mod":["author","chain","chain_spec","database","executor","finality","header","identity","informant","json_rpc","libp2p","network","sync","transactions","trie","verify"]};
